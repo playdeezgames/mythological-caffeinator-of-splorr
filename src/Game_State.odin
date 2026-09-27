@@ -6,7 +6,8 @@ ADVANCEMENT_POINTS_PER_LEVEL :: 10
 
 Game_State :: struct {
     coffees_drank: int,
-    cup_full: bool,
+    cup_fill: int,
+    cup_size: int,
     coffee_pot: int,
     coffee_pot_maximum : int,
     cup_filth: int,
@@ -28,7 +29,8 @@ game_state : Game_State
 
 game_state_init :: proc(game_state: ^Game_State) {
     game_state.coffees_drank = 0
-    game_state.cup_full = false
+    game_state.cup_fill = 0
+    game_state.cup_size = 1
     game_state.coffee_pot = 12
     game_state.coffee_pot_maximum = 12
     game_state.cup_filth = 0
@@ -55,7 +57,7 @@ game_state_add_xp :: proc(game_state: ^Game_State, amount: int) {
 }
 
 game_state_can_drink_coffee :: proc(game_state: ^Game_State) -> bool {
-    return game_state.cup_full && game_state_is_alive(game_state)
+    return game_state.cup_fill>0 && game_state_is_alive(game_state)
 }
 
 game_state_change_health :: proc(game_state: ^Game_State, amount: int) {
@@ -81,8 +83,8 @@ game_state_increase_toxicity :: proc(game_state: ^Game_State, amount: int) {
 
 game_state_drink_coffee :: proc(game_state: ^Game_State) {
     if game_state_can_drink_coffee(game_state) {
-        game_state.coffees_drank += 1
-        game_state.cup_full = false
+        game_state.coffees_drank += game_state.cup_fill
+        game_state.cup_fill = 0
         game_state.cup_filth = min(game_state.cup_filth+1, game_state.cup_filth_maximum)
         if game_state.cup_filth>=game_state.cup_filth_maximum {
             game_state_increase_toxicity(game_state, 1)
@@ -93,13 +95,14 @@ game_state_drink_coffee :: proc(game_state: ^Game_State) {
 }
 
 game_state_can_fill_cup :: proc(game_state: ^Game_State) -> bool {
-    return !game_state.cup_full && game_state.coffee_pot > 0 && game_state_is_alive(game_state)
+    return game_state.cup_fill<=0 && game_state.coffee_pot > 0 && game_state_is_alive(game_state)
 }
 
 game_state_fill_cup :: proc(game_state: ^Game_State) {
     if game_state_can_fill_cup(game_state) {
-        game_state.cup_full = true
-        game_state.coffee_pot = math.clamp(game_state.coffee_pot-1, 0, game_state.coffee_pot_maximum)
+        fill_amount:= min(game_state.cup_size - game_state.cup_fill, game_state.coffee_pot)
+        game_state.cup_fill += fill_amount
+        game_state.coffee_pot = math.clamp(game_state.coffee_pot-fill_amount, 0, game_state.coffee_pot_maximum)
         game_state_add_xp(game_state, 1)
     }
 }
@@ -129,7 +132,7 @@ game_state_level_up :: proc(game_state: ^Game_State) {
 }
 
 game_state_can_wash_cup :: proc(game_state: ^Game_State) -> bool {
-    return game_state.cup_filth > 0 && game_state_is_alive(game_state) && !game_state.cup_full
+    return game_state.cup_filth > 0 && game_state_is_alive(game_state) && game_state.cup_fill == 0
 }
 
 game_state_wash_cup :: proc(game_state: ^Game_State) {

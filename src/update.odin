@@ -9,8 +9,7 @@ update :: proc() {
         js_write("Yer dead!\n")
     }
     js_write(fmt.tprintf("Coffees Drank: %d\n", game_state.coffees_drank))
-    js_write("Cup: ")
-    js_write("Full\n" if game_state.cup_full else "Empty\n")
+    js_write(fmt.tprintf("Coffees Fullness: %d%\n", game_state.cup_fill * 100 / game_state.cup_size))
     js_write(fmt.tprintf("Cup Filth: %d/%d\n", game_state.cup_filth, game_state.cup_filth_maximum))
     js_write(fmt.tprintf("Cup Washings: %d\n", game_state.cup_wash_count))
     js_write(fmt.tprintf("Coffee Pot: %d\n", game_state.coffee_pot))
