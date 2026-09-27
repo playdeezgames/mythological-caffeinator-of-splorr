@@ -2,6 +2,8 @@ package metaphor
 
 import "core:math"
 
+ADVANCEMENT_POINTS_PER_LEVEL :: 10
+
 Game_State :: struct {
     coffees_drank: int,
     cup_full: bool,
@@ -16,7 +18,10 @@ Game_State :: struct {
     bladder: int,
     bladder_maximum: int,
     health: int,
-    health_maximum: int
+    health_maximum: int,
+    toxicity: int,
+    toxicity_maximum : int,
+    advancement_points : int
 }
 
 game_state : Game_State
@@ -36,6 +41,9 @@ game_state_init :: proc(game_state: ^Game_State) {
     game_state.bladder_maximum = 100
     game_state.health = 100
     game_state.health_maximum = 100
+    game_state.toxicity = 0
+    game_state.toxicity_maximum = 100
+    game_state.advancement_points = 0
 }
 
 game_state_is_alive :: proc(game_state: ^Game_State) -> bool {
@@ -47,7 +55,7 @@ game_state_add_xp :: proc(game_state: ^Game_State, amount: int) {
 }
 
 game_state_can_drink_coffee :: proc(game_state: ^Game_State) -> bool {
-    return game_state.cup_full && game_state.cup_filth < game_state.cup_filth_maximum && game_state_is_alive(game_state)
+    return game_state.cup_full && game_state_is_alive(game_state)
 }
 
 game_state_change_health :: proc(game_state: ^Game_State, amount: int) {
@@ -64,11 +72,21 @@ game_state_increase_bladder :: proc(game_state: ^Game_State, amount: int) {
     game_state.bladder = math.clamp(game_state.bladder+amount, 0, game_state.bladder_maximum)
 }
 
+game_state_increase_toxicity :: proc(game_state: ^Game_State, amount: int) {
+    game_state.toxicity += amount
+    overage := max(0, game_state.toxicity - game_state.toxicity_maximum)
+    game_state.toxicity = min(game_state.toxicity, game_state.toxicity_maximum)
+    game_state_change_health(game_state, -overage)
+}
+
 game_state_drink_coffee :: proc(game_state: ^Game_State) {
     if game_state_can_drink_coffee(game_state) {
         game_state.coffees_drank += 1
         game_state.cup_full = false
         game_state.cup_filth = min(game_state.cup_filth+1, game_state.cup_filth_maximum)
+        if game_state.cup_filth>=game_state.cup_filth_maximum {
+            game_state_increase_toxicity(game_state, 1)
+        }
         game_state_add_xp(game_state, 1)
         game_state_increase_bladder(game_state, 1)
     }
@@ -104,13 +122,14 @@ game_state_can_level_up :: proc(game_state: ^Game_State) -> bool {
 game_state_level_up :: proc(game_state: ^Game_State) {
     if game_state_can_level_up(game_state) {
         game_state.xp = 0
+        game_state.advancement_points += game_state.xp_level * ADVANCEMENT_POINTS_PER_LEVEL
         game_state.xp_level += 1
         game_state.xp_goal *= 2
     }
 }
 
 game_state_can_wash_cup :: proc(game_state: ^Game_State) -> bool {
-    return game_state.cup_filth > 0 && game_state_is_alive(game_state)
+    return game_state.cup_filth > 0 && game_state_is_alive(game_state) && !game_state.cup_full
 }
 
 game_state_wash_cup :: proc(game_state: ^Game_State) {
