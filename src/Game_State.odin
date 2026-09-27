@@ -22,7 +22,9 @@ Game_State :: struct {
     health_maximum: int,
     toxicity: int,
     toxicity_maximum : int,
-    advancement_points : int
+    advancement_points : int,
+    cup_size_advancement_cost: int,
+    coffee_pot_advancement_cost: int
 }
 
 game_state : Game_State
@@ -46,6 +48,8 @@ game_state_init :: proc(game_state: ^Game_State) {
     game_state.toxicity = 0
     game_state.toxicity_maximum = 100
     game_state.advancement_points = 0
+    game_state.cup_size_advancement_cost = 10
+    game_state.coffee_pot_advancement_cost = 5
 }
 
 game_state_is_alive :: proc(game_state: ^Game_State) -> bool {
@@ -85,10 +89,10 @@ game_state_drink_coffee :: proc(game_state: ^Game_State) {
     if game_state_can_drink_coffee(game_state) {
         game_state.coffees_drank += game_state.cup_fill
         game_state.cup_fill = 0
-        game_state.cup_filth = min(game_state.cup_filth+1, game_state.cup_filth_maximum)
         if game_state.cup_filth>=game_state.cup_filth_maximum {
             game_state_increase_toxicity(game_state, 1)
         }
+        game_state.cup_filth = min(game_state.cup_filth+1, game_state.cup_filth_maximum)
         game_state_add_xp(game_state, 1)
         game_state_increase_bladder(game_state, 1)
     }
@@ -151,5 +155,28 @@ game_state_use_loo :: proc(game_state: ^Game_State) {
     if game_state_can_use_loo(game_state) {
         game_state.bladder = 0
         game_state_add_xp(game_state, 1)
+    }
+}
+
+game_state_can_increase_cup_size :: proc(game_state: ^Game_State) -> bool {
+    return game_state.advancement_points>=game_state.cup_size_advancement_cost
+}
+game_state_increase_cup_size :: proc(game_state: ^Game_State) {
+    if game_state_can_increase_cup_size(game_state) {
+        game_state.advancement_points -= game_state.cup_size_advancement_cost
+        game_state.cup_size_advancement_cost *= 2
+        game_state.cup_size += 1
+    }
+}
+
+game_state_can_increase_coffee_pot :: proc(game_state: ^Game_State) -> bool {
+    return game_state.advancement_points>=game_state.coffee_pot_advancement_cost
+}
+
+game_state_increase_coffee_pot :: proc(game_state: ^Game_State) {
+    if game_state_can_increase_coffee_pot(game_state) {
+        game_state.advancement_points -= game_state.coffee_pot_advancement_cost
+        game_state.coffee_pot_advancement_cost *= 2
+        game_state.coffee_pot_maximum += 12
     }
 }

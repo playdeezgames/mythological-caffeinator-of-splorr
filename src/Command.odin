@@ -43,6 +43,18 @@ COMMANDS : []Command : {
         condition = game_state_can_level_up,
         title = "Level Up!",
         command = LEVEL_UP_COMMAND
+    },
+    Command {
+        handler = game_state_increase_cup_size,
+        condition = game_state_can_increase_cup_size,
+        title = "Increase Cup Size!",
+        command = INCREASE_CUP_SIZE_COMMAND
+    },
+    Command {
+        handler = game_state_increase_coffee_pot,
+        condition = game_state_can_increase_coffee_pot,
+        title = "Increase Coffee Pot!",
+        command = INCREASE_COFFEE_POT_COMMAND
     }
 }
 
@@ -52,6 +64,8 @@ MAKE_POT_COMMAND :: "MAKE_POT_COMMAND"
 LEVEL_UP_COMMAND :: "LEVEL_UP_COMMAND"
 WASH_CUP_COMMAND :: "WASH_CUP_COMMAND"
 USE_LOO_COMMAND :: "USE_LOO_COMMAND"
+INCREASE_CUP_SIZE_COMMAND :: "INCREASE_CUP_SIZE_COMMAND"
+INCREASE_COFFEE_POT_COMMAND :: "INCREASE_COFFEE_POT_COMMAND"
 
 command_dispatch :: proc(name: string) {
     for command in COMMANDS {
