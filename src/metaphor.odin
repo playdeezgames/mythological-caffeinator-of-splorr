@@ -1,3 +1,4 @@
+#+build js
 package metaphor
 
 @(export)
@@ -6,7 +7,9 @@ step :: proc(dt: f32) -> bool {
         buf: [256]byte
         name := read_input(buf[:])
         command_dispatch(name)
+        js_save(game_state_save(&game_state))
         update()
+        free_all(context.temp_allocator)
     }
     return true
 }
@@ -18,6 +21,11 @@ read_input :: proc(buf: []byte) -> string {
 }
 
 main :: proc() {
-    game_state_init(&game_state)
+    buf: [512]byte
+    n := min(int(js_load(raw_data(buf[:]), i32(len(buf)))), len(buf))
+    if !game_state_load(&game_state, string(buf[:n])) {
+        game_state_init(&game_state)
+    }
     update()
+    free_all(context.temp_allocator)
 }

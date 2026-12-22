@@ -1,9 +1,10 @@
+#+build js
 package metaphor
 
 import "core:fmt"
 
 show_advancement :: proc(game_state: ^Game_State, name: string, cost:int) {
-    if game_state.advancement_points>=cost {
+    if game_state.advancement_points>=cost && game_state_is_alive(game_state) {
         js_write(fmt.tprintf("%s: %d AP\n", name, cost))
     }
 }

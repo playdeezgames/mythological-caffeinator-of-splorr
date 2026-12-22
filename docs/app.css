@@ -1,12 +1,33 @@
 html, body {
+    margin: 0;
     background-color: #000;
     color: #fff;
-    font-size: xx-large;
+    font-size: clamp(14px, min(4.6vw, 3.6vh), 32px);
+}
+
+main {
+    padding: 0.5em;
+}
+
+pre {
+    margin: 0 0 0.5em;
 }
 
 button {
+    margin: 0 0.25em 0.25em 0;
     background-color: #000;
     color: #fff;
     border-color: #fff;
-    font-size: xx-large;
+    font-size: inherit;
+    touch-action: manipulation;
+}
+
+footer {
+    padding: 1em;
+    color: #888;
+    font: 12px/1.4 monospace;
+}
+
+footer a {
+    color: #aaa;
 }

@@ -9,6 +9,12 @@ Command :: struct {
 
 COMMANDS : []Command : {
     Command {
+        handler = game_state_start_over,
+        condition = game_state_can_start_over,
+        title = "Start Over!",
+        command = START_OVER_COMMAND
+    },
+    Command {
         handler = game_state_drink_coffee,
         condition = game_state_can_drink_coffee,
         title = "Drink Coffee!",
@@ -58,6 +64,7 @@ COMMANDS : []Command : {
     }
 }
 
+START_OVER_COMMAND :: "START_OVER_COMMAND"
 DRINK_COFFEE_COMMAND :: "DRINK_COFFEE_COMMAND"
 FILL_CUP_COMMAND :: "FILL_CUP_COMMAND"
 MAKE_POT_COMMAND :: "MAKE_POT_COMMAND"

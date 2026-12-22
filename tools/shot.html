@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Screenshot harness (not shipped): puts a save in place, then shows the real build full size for headless
+     Chrome's --screenshot. tools/make_shots.sh serves it beside the build as shot.html?scene=<name>. -->
+<html><head><style>html,body{margin:0;background:#000;overflow:hidden}iframe{width:100vw;height:100vh;border:0;display:block}</style></head>
+<body><script>
+// version coffees fill cup pot potmax filth xp level washings bladder health toxicity points (src/save.odin)
+const SAVES = {
+  start: "",
+  cup: "1 17 1 1 6 12 7 37 1 1 17 100 0 0",
+  filthy: "1 131 0 1 0 12 10 100 2 7 63 100 9 10",
+  upgrades: "1 640 3 3 21 24 4 412 4 40 38 100 0 25",
+  dead: "1 402 0 2 10 24 10 311 3 22 100 0 41 5",
+};
+localStorage.setItem("mythological-caffeinator:save", SAVES[new URLSearchParams(location.search).get("scene")]);
+document.write('<iframe src="index.html"></iframe>');
+</script></body></html>

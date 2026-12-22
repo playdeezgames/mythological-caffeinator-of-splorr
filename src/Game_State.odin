@@ -3,6 +3,11 @@ package metaphor
 import "core:math"
 
 ADVANCEMENT_POINTS_PER_LEVEL :: 10
+INITIAL_XP_GOAL :: 100
+COFFEE_POT_STEP :: 12
+INITIAL_CUP_SIZE_COST :: 10
+INITIAL_COFFEE_POT_COST :: 5
+LOO_TOXICITY_RELIEF :: 10 // using the loo flushes some of the toxicity
 
 Game_State :: struct {
     coffees_drank: int,
@@ -33,12 +38,12 @@ game_state_init :: proc(game_state: ^Game_State) {
     game_state.coffees_drank = 0
     game_state.cup_fill = 0
     game_state.cup_size = 1
-    game_state.coffee_pot = 12
-    game_state.coffee_pot_maximum = 12
+    game_state.coffee_pot = COFFEE_POT_STEP
+    game_state.coffee_pot_maximum = COFFEE_POT_STEP
     game_state.cup_filth = 0
     game_state.cup_filth_maximum = 10
     game_state.xp = 0
-    game_state.xp_goal = 100
+    game_state.xp_goal = INITIAL_XP_GOAL
     game_state.xp_level = 1
     game_state.cup_wash_count = 0
     game_state.bladder = 0
@@ -48,12 +53,22 @@ game_state_init :: proc(game_state: ^Game_State) {
     game_state.toxicity = 0
     game_state.toxicity_maximum = 100
     game_state.advancement_points = 0
-    game_state.cup_size_advancement_cost = 10
-    game_state.coffee_pot_advancement_cost = 5
+    game_state.cup_size_advancement_cost = INITIAL_CUP_SIZE_COST
+    game_state.coffee_pot_advancement_cost = INITIAL_COFFEE_POT_COST
 }
 
 game_state_is_alive :: proc(game_state: ^Game_State) -> bool {
     return game_state.health > 0
+}
+
+game_state_can_start_over :: proc(game_state: ^Game_State) -> bool {
+    return !game_state_is_alive(game_state)
+}
+
+game_state_start_over :: proc(game_state: ^Game_State) {
+    if game_state_can_start_over(game_state) {
+        game_state_init(game_state)
+    }
 }
 
 game_state_add_xp :: proc(game_state: ^Game_State, amount: int) {
@@ -132,6 +147,7 @@ game_state_level_up :: proc(game_state: ^Game_State) {
         game_state.advancement_points += game_state.xp_level * ADVANCEMENT_POINTS_PER_LEVEL
         game_state.xp_level += 1
         game_state.xp_goal *= 2
+        game_state.health = game_state.health_maximum // a new level heals
     }
 }
 
@@ -154,12 +170,13 @@ game_state_can_use_loo :: proc(game_state: ^Game_State) -> bool {
 game_state_use_loo :: proc(game_state: ^Game_State) {
     if game_state_can_use_loo(game_state) {
         game_state.bladder = 0
+        game_state.toxicity = max(0, game_state.toxicity - LOO_TOXICITY_RELIEF)
         game_state_add_xp(game_state, 1)
     }
 }
 
 game_state_can_increase_cup_size :: proc(game_state: ^Game_State) -> bool {
-    return game_state.advancement_points>=game_state.cup_size_advancement_cost
+    return game_state.advancement_points>=game_state.cup_size_advancement_cost && game_state_is_alive(game_state)
 }
 game_state_increase_cup_size :: proc(game_state: ^Game_State) {
     if game_state_can_increase_cup_size(game_state) {
@@ -170,13 +187,13 @@ game_state_increase_cup_size :: proc(game_state: ^Game_State) {
 }
 
 game_state_can_increase_coffee_pot :: proc(game_state: ^Game_State) -> bool {
-    return game_state.advancement_points>=game_state.coffee_pot_advancement_cost
+    return game_state.advancement_points>=game_state.coffee_pot_advancement_cost && game_state_is_alive(game_state)
 }
 
 game_state_increase_coffee_pot :: proc(game_state: ^Game_State) {
     if game_state_can_increase_coffee_pot(game_state) {
         game_state.advancement_points -= game_state.coffee_pot_advancement_cost
         game_state.coffee_pot_advancement_cost *= 2
-        game_state.coffee_pot_maximum += 12
+        game_state.coffee_pot_maximum += COFFEE_POT_STEP
     }
 }

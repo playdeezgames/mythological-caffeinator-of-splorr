@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Mythological Caffeinator of SPLORR!!</title>
+        <base href="./" />
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="app.css?v=__BUILD__" />
+    </head>
+    <body>
+        <main>
+            <pre id="output"></pre>
+            <div id="buttons"></div>
+        </main>
+        <footer>
+            Mythological Caffeinator of SPLORR!! by TheGrumpyGameDev, for Coffee Jam 2026. Updated in December 2026 by Claude, an AI agent (Claude Code), at the author's direction.<br>
+            Click the buttons, or press 1 for the first, 2 for the second and so on. Yer progress is kept in this browser.<span class="ll-only" hidden> Feedback by LootLocker.</span><br>
+            <span class="ll-only" hidden><a href="#" id="feedback-link">Send feedback</a> &middot; </span><a href="https://thegrumpygamedev.itch.io/">itch.io</a> &middot; <a href="https://playdeezgames.github.io/oeuvre-of-splorr/">more games</a>
+        </footer>
+        <script src="odin.js?v=__BUILD__"></script>
+        <script src="lootlocker.js?v=__BUILD__"></script>
+        <script>
+            // Feedback (the shared SPLORR!! LootLocker form, splorr/Tech/LootLocker.md in the vault). The link
+            // stays hidden while LL_KEY is empty: no LootLocker game yet (creating one is the author's call).
+            const LL_DOMAIN = "";
+            const LL_KEY = "";
+            const feedback = LL_KEY ? LootLocker({
+                domain: LL_DOMAIN, key: LL_KEY, version: "1.0.0", idKey: "mythological-caffeinator:ll-player",
+            }).feedbackDialog({ game: "Mythological Caffeinator of SPLORR!!" }) : null;
+            if (feedback) {
+                document.querySelectorAll(".ll-only").forEach((el) => { el.hidden = false; });
+                document.getElementById("feedback-link").addEventListener("click", (e) => { e.preventDefault(); feedback.open(); });
+            }
+        </script>
+        <script>
+            const SAVE_KEY = "mythological-caffeinator:save";
+            const mem = new odin.WasmMemoryInterface();
+            const output = document.getElementById("output");
+            const buttons = document.getElementById("buttons");
+            const input_buffer = [];
+            let focused = -1; // the button that had the keyboard focus, so redrawing does not lose it
+            const put = (text, ptr, cap) => {
+                const bytes = new TextEncoder().encode(text);
+                const n = Math.min(bytes.length, cap);
+                new Uint8Array(mem.memory.buffer, ptr, n).set(bytes.subarray(0, n));
+                return n;
+            };
+            addEventListener("keydown", (e) => {
+                if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (feedback && feedback.isOpen)) return;
+                const button = /^[1-9]$/.test(e.key) && buttons.children[e.key - 1];
+                if (button) button.click();
+            });
+            odin.runWasm("metaphor.wasm?v=__BUILD__", null, {
+                "my_env": {
+                    js_write: (ptr_text, len_text) => output.textContent += mem.loadString(ptr_text, len_text),
+                    js_can_read: () => input_buffer.length > 0,
+                    js_read: (ptr_command, cap_command) => put(input_buffer.shift(), ptr_command, cap_command),
+                    js_clear: () => {
+                        focused = [...buttons.children].indexOf(document.activeElement);
+                        output.textContent = "";
+                        buttons.textContent = "";
+                    },
+                    js_add_button: (ptr_text, len_text, ptr_command, len_command) => {
+                        const btn = document.createElement("button");
+                        btn.textContent = mem.loadString(ptr_text, len_text);
+                        const cmd = mem.loadString(ptr_command, len_command);
+                        btn.onclick = () => input_buffer.push(cmd);
+                        buttons.appendChild(btn);
+                        if (buttons.children.length - 1 === focused) btn.focus();
+                    },
+                    js_save: (ptr, len) => { try { localStorage.setItem(SAVE_KEY, mem.loadString(ptr, len)); } catch (e) {} },
+                    js_load: (ptr, cap) => { try { return put(localStorage.getItem(SAVE_KEY) || "", ptr, cap); } catch (e) { return 0; } },
+                }
+            }, mem);
+        </script>
+    </body>
+</html>
