@@ -1,4 +1,4 @@
-<!-- DRAFT, December 22, 2026: waiting for the user's approval.
+<!-- Page copy approved by the user December 22, 2026 ("Approve both drafts").
 Page: https://thegrumpygamedev.itch.io/mythological-caffeinator-of-splorr (Coffee Jam 2026). Paste from the Latest version line down; nothing here is published by the repo.
 Page settings: kind HTML, played in browser, "Click to launch in fullscreen", mobile friendly, custom noun "Metaphor", AI disclosure Yes (Code; the page says No until this update), external link "Latest version (GitHub Pages)" to https://playdeezgames.github.io/mythological-caffeinator-of-splorr/ . Keep the cover. -->
 **Latest version:** https://playdeezgames.github.io/mythological-caffeinator-of-splorr/

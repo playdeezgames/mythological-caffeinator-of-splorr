@@ -1,6 +1,6 @@
 # Better plumbing for the Mythological Caffeinator
 
-*Draft for December 23, 2026 (not for the post: this line). Post type: Major update or launch. Waiting for the user's approval; posting it needs the user's yes on the day.*
+*Draft for December 23, 2026 (not for the post: this line). Post type: Major update or launch. Approved by the user December 22, 2026 ("Approve both drafts"); posting it still needs the user's yes on the day.*
 
 Mythological Caffeinator of SPLORR!!, the Coffee Jam 2026 metaphor about drinking coffee, has been levelled off.
 
